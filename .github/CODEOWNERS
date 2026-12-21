@@ -2,4 +2,27 @@
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # Default owners for everything in the repo
-* @microsoft/ghcp4a
+version: 2.1
+
+functions:
+  setup-postgres: github.com/circleci-functions/setup-postgres@v0.4.0
+
+jobs:
+  build:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - setup-postgres:
+          id: db # the id later steps use to read this step's outputs
+          with:
+            version: "17"
+      - run:
+          name: Print the server address
+          command: |
+            echo "PostgreSQL ${{ steps.db.outputs.version }}"
+            echo "Listening on ${{ steps.db.outputs.host }}:${{ steps.db.outputs.port }}"
+
+workflows:
+  main:
+    jobs:
+      - build
